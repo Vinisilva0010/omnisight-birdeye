@@ -1,0 +1,18 @@
+@import "tailwindcss";
+
+@theme {
+  --color-pure-black: #000000;
+  --color-pure-white: #FFFFFF;
+  --color-aluminum: #E0E5EC; /* Apenas para reflexos brilhantes */
+}
+
+body {
+  background-color: var(--color-pure-black);
+  color: var(--color-pure-white);
+  overflow: hidden; /* Travamos o scroll nativo para a imersão 3D ditar as regras */
+}
+
+/* Esconde a barra de rolagem mas permite rolar se precisarmos no futuro */
+::-webkit-scrollbar {
+  display: none;
+}
