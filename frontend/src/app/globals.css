@@ -3,16 +3,42 @@
 @theme {
   --color-pure-black: #000000;
   --color-pure-white: #FFFFFF;
-  --color-aluminum: #E0E5EC; /* Apenas para reflexos brilhantes */
+  --color-neon-pink: #FF00FF;
 }
 
-body {
+@layer utilities {
+  /* Abyss background animation */
+  @keyframes pulse-abyss {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  
+  .bg-dynamic-void {
+    background: linear-gradient(-45deg, #000000, #0a000a, #000000, #110011);
+    background-size: 400% 400%;
+    animation: pulse-abyss 20s ease infinite;
+  }
+}
+
+html, body {
+  width: 100%;
+  /* Aqui foi a correção mestre: min-height permite que a página cresça o quanto precisar */
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
   background-color: var(--color-pure-black);
   color: var(--color-pure-white);
-  overflow: hidden; /* Travamos o scroll nativo para a imersão 3D ditar as regras */
+  /* Destrava o eixo Y (vertical) para o scroll funcionar, mas bloqueia o X para não dar barra horizontal */
+  overflow-x: hidden; 
 }
 
-/* Esconde a barra de rolagem mas permite rolar se precisarmos no futuro */
+/* Hides the scrollbar but keeps functionality */
 ::-webkit-scrollbar {
   display: none;
+}
+
+/* Three.js overlay fix (kept for Phase 5) */
+div[style*="position: absolute"] {
+  pointer-events: auto !important;
 }

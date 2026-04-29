@@ -2,24 +2,21 @@ import type { Metadata } from "next";
 import { Anton, Space_Mono, Inter } from "next/font/google";
 import "./globals.css";
 
-// Títulos Gigantes e Agressivos
-const anton = Anton({ 
-  weight: "400", 
+const anton = Anton({
+  weight: "400",
   subsets: ["latin"],
-  variable: "--font-anton"
+  variable: "--font-anton",
 });
 
-// Dados Técnicos e Logs
-const spaceMono = Space_Mono({ 
-  weight: ["400", "700"], 
+const spaceMono = Space_Mono({
+  weight: ["400", "700"],
   subsets: ["latin"],
-  variable: "--font-mono"
+  variable: "--font-mono",
 });
 
-// Leitura Base
-const inter = Inter({ 
+const inter = Inter({
   subsets: ["latin"],
-  variable: "--font-inter"
+  variable: "--font-inter",
 });
 
 export const metadata: Metadata = {
@@ -33,7 +30,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body className={`${anton.variable} ${spaceMono.variable} ${inter.variable} font-sans antialiased`}>
         {children}
       </body>
