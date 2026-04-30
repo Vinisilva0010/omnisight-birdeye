@@ -4,7 +4,7 @@ source venv/bin/activate
 
 pip install fastapi uvicorn scikit-learn
 
-uvicorn main:app --reload
+uvicorn app.main:app --reload
 
 
 

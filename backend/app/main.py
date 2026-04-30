@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from app.birdeye_client import BirdeyeClient
 from app.heuristics import CabalDetector
@@ -23,28 +23,24 @@ async def root():
 @app.get("/api/v1/analyze-cabal")
 async def analyze_cabal():
     """
-    Core Route: Fetches the latest listing and runs the heuristic detection.
+    Core Route: Teste de Estresse do Motor Heurístico.
     """
-    # 1. Fetch target token
-    listings = await birdeye.get_new_listings(limit=1)
-    if not listings or not listings.get("success"):
-        return {"error": "Birdeye API failure"}
-        
-    token = listings["data"]["items"][0]
+    # Alvo Fixo para garantir volume de dados no ML (Dogwifhat - WIF)
+    test_token_address = "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm"
+    test_token_symbol = "WIF"
+
+    traders_response = await birdeye.get_top_traders(test_token_address, limit=50)
     
-    # 2. Fetch top 50 wallets trading it
-    traders_response = await birdeye.get_top_traders(token["address"], limit=10)
-    if not traders_response.get("success"):
-        return {"error": "Failed to fetch traders"}
+    if not traders_response or not traders_response.get("success"):
+        raise HTTPException(status_code=502, detail="Failed to fetch top traders data")
         
     traders_data = traders_response["data"]["items"]
 
-    # 3. Pass through Machine Learning Engine
+    # Agora o DBSCAN vai receber 50 carteiras ativas e obesas de volume
     analysis_result = detector.analyze_traders(traders_data)
 
-    # 4. Return the shielded JSON to the 3D Frontend
     return {
-        "token_target": token["symbol"],
-        "token_address": token["address"],
+        "token_target": test_token_symbol,
+        "token_address": test_token_address,
         "analysis": analysis_result
     }

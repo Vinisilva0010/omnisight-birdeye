@@ -26,20 +26,34 @@ class BirdeyeClient:
             await asyncio.sleep(self.rate_limit_delay)
             return response.json()
 
-    async def get_top_traders(self, token_address, limit=15):
-        """Busca as carteiras com maior volume em um token específico"""
+    async def get_top_traders(self, token_address, limit=50):
+        """Busca as carteiras com maior volume contornando a trava de 10 itens por req"""
+        all_traders = []
+        max_per_req = 10 # Limite imposto pela Birdeye
+        
+        # Cria os saltos (0, 10, 20, 30, 40)
+        offsets = range(0, limit, max_per_req)
+        
         async with httpx.AsyncClient() as client:
-            url = f"{self.base_url}/defi/v2/tokens/top_traders?address={token_address}&time_frame=24h&sort_type=desc&sort_by=volume&offset=0&limit={limit}"
-            print(f"🔍 DEBUG: Consultando traders para {token_address}...")
-            
-            response = await client.get(url, headers=self.headers)
-            
-            # Se der erro, vamos ver o que é antes de quebrar
-            if response.status_code != 200:
-                print(f"❌ ERRO BIRDEYE: Status {response.status_code} - {response.text}")
-            
-            await asyncio.sleep(self.rate_limit_delay)
-            return response.json()
+            for offset in offsets:
+                url = f"{self.base_url}/defi/v2/tokens/top_traders?address={token_address}&time_frame=24h&sort_type=desc&sort_by=volume&offset={offset}&limit={max_per_req}"
+                print(f"🔍 DEBUG: Consultando traders do offset {offset} ao {offset+max_per_req}...")
+                
+                response = await client.get(url, headers=self.headers)
+                
+                if response.status_code == 200:
+                    data = response.json()
+                    items = data.get("data", {}).get("items", [])
+                    all_traders.extend(items)
+                else:
+                    print(f"❌ ERRO BIRDEYE: Status {response.status_code} - {response.text}")
+                    break # Se der erro no meio, salva o que já pegou e sai do loop
+                
+                # Trava de segurança para não tomar ban da API
+                await asyncio.sleep(self.rate_limit_delay)
+                
+        # Empacota as 50 carteiras no mesmo formato que o main.py espera
+        return {"success": True, "data": {"items": all_traders}}
             
     async def get_wallet_pnl(self, wallet_address):
         """(Preparação para a Fase 2) Extrai o histórico de lucro da carteira"""
