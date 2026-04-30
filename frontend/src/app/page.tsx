@@ -8,7 +8,7 @@ async function fetchEngineData() {
     // Apontando para o FastAPI rodando localmente.
     // O { cache: "no-store" } força o Next.js a ignorar o cache e SEMPRE disparar
     // a requisição pro Python processar as carteiras da Birdeye em tempo real.
-    const response = await fetch('http://127.0.0.1:8000/api/v1/analyze-cabal', {
+    const response = await fetch('https://omnisight-xdxe.onrender.com/api/v1/analyze-cabal', {
       cache: "no-store",
     });
 
