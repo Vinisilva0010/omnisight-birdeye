@@ -13,11 +13,19 @@ export default function WalletGrid({ nodes }: { nodes: any[] }) {
 
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
         {nodes.map((node, index) => {
-          const isCabal = node.is_cabal;
-          const cardBg = isCabal ? "bg-[#FF00FF]" : "bg-[#39FF14]";
-          const textColor = isCabal ? "text-white" : "text-black";
-          const title = isCabal ? "CABAL MEMBER" : "RETAIL NOISE";
-          const shadowColor = isCabal ? "#CCFF00" : "#000000";
+          // Três categorias — espelha exatamente o heuristics.py corrigido
+          const isCabal     = node.is_cabal;
+          const isLoneWhale = !isCabal && node.is_lone_whale;
+          const isRetail    = !isCabal && !isLoneWhale;
+
+          // Paleta por categoria
+          const cardBg      = isCabal ? "bg-[#FF00FF]" : isLoneWhale ? "bg-[#CCFF00]" : "bg-[#39FF14]";
+          const textColor   = isCabal ? "text-white"   : "text-black";
+          const shadowColor = isCabal ? "#CCFF00"      : isLoneWhale ? "#FF00FF" : "#000000";
+          const title       = isCabal ? "CABAL MEMBER" : isLoneWhale ? "LONE WHALE" : "RETAIL NOISE";
+
+          // Badge de cluster: cabais mostram ID do cluster, lone whales e retail mostram "–"
+          const clusterLabel = isCabal ? `Cluster ${node.cluster}` : isLoneWhale ? "Anomaly" : "Noise";
 
           return (
             <motion.div
@@ -25,12 +33,13 @@ export default function WalletGrid({ nodes }: { nodes: any[] }) {
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ delay: index * 0.05 }} // Efeito cascata ao descer a tela
-              className={`${cardBg} ${textColor} border-[6px] border-black p-6 shadow-[10px_10px_0px_0px_${shadowColor}] hover:-translate-y-2 hover:-translate-x-2 hover:shadow-[18px_18px_0px_0px_${shadowColor}] transition-all flex flex-col justify-between min-h-[250px]`}
+              transition={{ delay: index * 0.05 }}
+              style={{ boxShadow: `10px 10px 0px 0px ${shadowColor}` }}
+              className={`${cardBg} ${textColor} border-[6px] border-black p-6 hover:-translate-y-2 hover:-translate-x-2 transition-all flex flex-col justify-between min-h-[250px]`}
             >
               <div className="flex justify-between items-start border-b-[4px] border-black pb-4 mb-4">
                 <span className="font-black font-mono text-xl uppercase tracking-widest bg-black text-white px-3 py-1">
-                  Cluster {node.cluster}
+                  {clusterLabel}
                 </span>
                 <span className="font-black text-2xl uppercase underline decoration-[4px] underline-offset-4">
                   {title}
@@ -49,13 +58,13 @@ export default function WalletGrid({ nodes }: { nodes: any[] }) {
                   <div className="border-[3px] border-black p-2 bg-white text-black text-center shadow-[4px_4px_0px_0px_#000]">
                     <span className="block font-mono text-xs font-bold uppercase">Volume</span>
                     <span className="block font-black text-2xl tracking-tighter">
-                      ${node.volume.toLocaleString('en-US', { maximumFractionDigits: 0 })}
+                      ${node.volume.toLocaleString("en-US", { maximumFractionDigits: 0 })}
                     </span>
                   </div>
                   <div className="border-[3px] border-black p-2 bg-white text-black text-center shadow-[4px_4px_0px_0px_#000]">
                     <span className="block font-mono text-xs font-bold uppercase">Trades</span>
                     <span className="block font-black text-2xl tracking-tighter">
-                      {node.trades.toLocaleString('en-US')}
+                      {node.trades.toLocaleString("en-US")}
                     </span>
                   </div>
                 </div>
