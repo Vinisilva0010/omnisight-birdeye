@@ -1,36 +1,53 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# OmniSight - Real-Time On-Chain Cabal Detector
 
-## Getting Started
+**Built for the Birdeye Data Hackathon - Sprint 1**
 
-First, run the development server:
+OmniSight is an early-warning terminal that detects coordinated on-chain manipulation and bot networks. Instead of relying on basic volume filters, I built a machine learning pipeline that consumes Birdeye API data and applies spatial clustering (DBSCAN) to separate retail noise from organized, malicious swarms.
 
+##  Architecture
+
+I designed the system using a Backend-for-Frontend (BFF) architecture to isolate heavy mathematical computation from the client.
+
+*   **Frontend:** Next.js, TailwindCSS, Framer Motion, and Three.js for rendering the 3D environment and network grid.
+*   **Backend Engine:** FastAPI (Python), utilizing `scikit-learn` and `numpy` for machine learning tasks.
+*   **Data Ingestion:** Birdeye Data API (`/defi/v2/tokens/top_traders`).
+
+##  The Engine (How it works)
+
+1.  **Asynchronous Pooling:** The Python engine bypasses standard 10-item pagination limits by running asynchronous HTTP request loops against the Birdeye API. I implemented a strict 1.1s rate-limiter to maximize data extraction without hitting 429 bans.
+2.  **Feature Normalization:** Using `StandardScaler`, the engine normalizes the weight between financial volume and transaction count.
+3.  **DBSCAN Clustering:** The algorithm groups wallets exhibiting similar behavioral vectors (`eps=0.8`, `min_samples=1`). Wallets flagged as `-1` are retail noise. Wallets grouped in specific clusters are flagged as "Cabal Members".
+4.  **Topological Rendering:** The frontend receives a processed matrix of nodes and edges, instantly rendering the hidden network.
+
+##  Running Locally (For Judges)
+
+If you want to test the mathematical engine on your local machine, follow these steps:
+
+### 1. Start the Python Engine
 ```bash
+cd backend
+python -m venv venv
+source venv/bin/activate  # On Windows use `venv\Scripts\activate`
+pip install -r requirements.txt
+Create a .env file in the backend folder and add your API key:
+BIRDEYE_API_KEY=your_key_here
+
+Run the server:
+
+Bash
+uvicorn app.main:app --reload
+2. Start the Frontend
+Open a new terminal window:
+
+Bash
+cd front-end
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Access http://localhost:3000 to interact with the terminal.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+ Hackathon Metrics Addressed
+Product Utility: Direct risk management tool to prevent users from becoming exit liquidity.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Technical Depth: Implementation of machine learning (DBSCAN) over raw JSON data, rate-limit management, and BFF architecture.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Birdeye API Usage: High-frequency, paginated calls to the top_traders endpoint to feed the ML engine.
